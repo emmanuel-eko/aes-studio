@@ -1,0 +1,400 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta,calc}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{lmodern}
+
+\geometry{margin=2.2cm}
+\tikzset{
+  automaton/.style={
+    ->,
+    >=Stealth,
+    auto,
+    node distance=2.2cm,
+    every state/.style={
+      draw,
+      thick,
+      minimum size=7mm,
+      inner sep=1pt,
+      font=\small
+    },
+    initial text=,
+    every edge/.style={draw, ->, font=\scriptsize},
+    every loop/.style={min distance=6mm, looseness=7}
+  }
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+{\large Université de Yaoundé I --- ENSP Yaoundé}\\[2pt]
+{\normalsize Département de Génie Informatique --- Niveau 3}\\[6pt]
+{\large\bfseries EMMANUEL ALAN ESPOIR EKO FAM}\\[2pt]
+{\normalsize 24P065}\\[8pt]
+{\large Théorie des langages}\\[2pt]
+{\Large\bfseries TD 3 : Non-déterminisme, transitions spontanées et déterminisation}
+\end{center}
+
+\vspace{0.6em}
+
+\section*{Exercice 1}
+
+\paragraph{(1) Automate sur $\{a,b\}$, $p$ initial, $r$ final.}
+L'automate n'est pas déterministe car $\delta(p,a)=\{p,q\}$. On déterminise par sous-ensembles à partir de $\{p\}$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.1cm, on grid]
+  \node[state, initial] (p) {$p$};
+  \node[state, right=of p] (q) {$q$};
+  \node[state, accepting, right=of q] (r) {$r$};
+  \path
+    (p) edge[loop above] node {$a,b$} (p)
+    (p) edge[above] node {$a$} (q)
+    (q) edge[above] node {$b$} (r);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 1: AFN de l'énoncé (1).\end{center}
+
+Parties accessibles : $A=\{p\}$, $B=\{p,q\}$, $C=\{p,r\}$. Seul $C$ contient $r$, donc $C$ est final. Langage reconnu : $(a+b)^*ab$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.3cm, on grid]
+  \node[state, initial] (A) {$A$};
+  \node[state, right=of A] (B) {$B$};
+  \node[state, accepting, right=of B] (C) {$C$};
+  \path
+    (A) edge[loop above] node {$b$} (A)
+    (A) edge[above] node {$a$} (B)
+    (B) edge[loop above] node {$a$} (B)
+    (B) edge[above] node {$b$} (C)
+    (C) edge[bend left=30] node[above] {$a$} (B)
+    (C) edge[bend right=35] node[below] {$b$} (A);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 2: AFD équivalent --- $A=\{p\}$, $B=\{p,q\}$, $C=\{p,r\}$.\end{center}
+
+\paragraph{(2) Automate à quatre états, $p$ initial, $s$ final.}
+Même méthode. La partie vide $\emptyset$ apparaît (depuis $\{r\}$, la lettre $a$ ne mène nulle part) : elle sert de puits. États finaux : toutes les parties contenant $s$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.0cm, on grid]
+  \node[state, initial] (p) {$p$};
+  \node[state, above right=1.5cm and 2.0cm of p] (q) {$q$};
+  \node[state, below right=1.5cm and 2.0cm of p] (r) {$r$};
+  \node[state, accepting, right=4.2cm of p] (s) {$s$};
+  \path
+    (p) edge[loop above] node {$b$} (p)
+    (p) edge[above left] node {$a$} (q)
+    (p) edge[below left] node {$a$} (r)
+    (q) edge[above] node {$a$} (s)
+    (r) edge[loop below] node {$b$} (r)
+    (r) edge[below] node {$b$} (s)
+    (s) edge[loop above] node {$a$} (s)
+    (s) edge[bend right=25] node[right] {$b$} (r);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 3: AFN de l'énoncé (2).\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{c|cc}
+\toprule
+État & $a$ & $b$ \\
+\midrule
+$\to\{p\}$ & $\{q,r\}$ & $\{p\}$ \\
+$\{q,r\}$ & $\{s\}$ & $\{r,s\}$ \\
+$\{s\}^*$ & $\{s\}$ & $\{r\}$ \\
+$\{r,s\}^*$ & $\{s\}$ & $\{r,s\}$ \\
+$\{r\}$ & $\emptyset$ & $\{r,s\}$ \\
+$\emptyset$ & $\emptyset$ & $\emptyset$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small Figure 4: Table de l'AFD obtenu (parties finales marquées $^*$).\end{center}
+
+\section*{Exercice 2}
+
+Automate « naturel » pour $a^*b^*c^*$ : on lit des $a$ en $0$, des $b$ en $1$, des $c$ en $2$, avec deux $\varepsilon$-transitions pour changer de phase. $0$ initial, $2$ final.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.4cm, on grid]
+  \node[state, initial] (0) {$0$};
+  \node[state, right=of 0] (1) {$1$};
+  \node[state, accepting, right=of 1] (2) {$2$};
+  \path
+    (0) edge[loop above] node {$a$} (0)
+    (0) edge[above] node {$\varepsilon$} (1)
+    (1) edge[loop above] node {$b$} (1)
+    (1) edge[above] node {$\varepsilon$} (2)
+    (2) edge[loop above] node {$c$} (2);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 5: $\varepsilon$-AFN pour $a^*b^*c^*$.\end{center}
+
+$\varepsilon$-clôtures : $\mathrm{cl}(0)=\{0,1,2\}$, $\mathrm{cl}(1)=\{1,2\}$, $\mathrm{cl}(2)=\{2\}$.
+Après élimination des $\varepsilon$ ($\delta'(q,x)=\delta(\mathrm{cl}(q),x)$), tous les états sont finaux car $2\in\mathrm{cl}(q)$ pour tout $q$. L'automate obtenu est déjà déterministe (partiel) :
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.4cm, on grid]
+  \node[state, initial, accepting] (0) {$0$};
+  \node[state, accepting, right=of 0] (1) {$1$};
+  \node[state, accepting, right=of 1] (2) {$2$};
+  \path
+    (0) edge[loop above] node {$a$} (0)
+    (0) edge[above] node {$b$} (1)
+    (0) edge[bend left=40] node[above] {$c$} (2)
+    (1) edge[loop above] node {$b$} (1)
+    (1) edge[above] node {$c$} (2)
+    (2) edge[loop above] node {$c$} (2);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 6: Après élimination des $\varepsilon$. $\varepsilon$, $abbc$ acceptés ; $ba$ refusé.\end{center}
+
+\section*{Exercice 3}
+
+\paragraph{Chaînes contenant $101$.}
+On lit n'importe quoi en $0$, on devine le début de $101$, on vérifie $1$, $0$, $1$, puis on reste en $3$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.0cm, on grid]
+  \node[state, initial] (0) {$0$};
+  \node[state, right=of 0] (1) {$1$};
+  \node[state, right=of 1] (2) {$2$};
+  \node[state, accepting, right=of 2] (3) {$3$};
+  \path
+    (0) edge[loop above] node {$0,1$} (0)
+    (0) edge[above] node {$1$} (1)
+    (1) edge[above] node {$0$} (2)
+    (2) edge[above] node {$1$} (3)
+    (3) edge[loop above] node {$0,1$} (3);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 7: AFN des chaînes contenant $101$.\end{center}
+
+Déterminisation puis fusion des parties finales (toutes contiennent $3$) : on obtient l'AFD minimal à $4$ états. $A$ = rien d'utile, $B$ = finit par $1$, $C$ = finit par $10$, $D$ = $101$ déjà vu.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.2cm, on grid]
+  \node[state, initial] (A) {$A$};
+  \node[state, right=of A] (B) {$B$};
+  \node[state, right=of B] (C) {$C$};
+  \node[state, accepting, right=of C] (D) {$D$};
+  \path
+    (A) edge[loop above] node {$0$} (A)
+    (A) edge[above] node {$1$} (B)
+    (B) edge[loop above] node {$1$} (B)
+    (B) edge[above] node {$0$} (C)
+    (C) edge[bend right=30] node[below] {$0$} (A)
+    (C) edge[above] node {$1$} (D)
+    (D) edge[loop above] node {$0,1$} (D);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 8: AFD minimal --- mots contenant $101$.\end{center}
+
+\paragraph{Chaînes ne contenant pas $101$.}
+On ne peut pas échanger finaux et non-finaux sur l'AFN. On le fait sur l'AFD complet : $F'=\{A,B,C\}$ et $D$ devient un puits non final.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.2cm, on grid]
+  \node[state, initial, accepting] (A) {$A$};
+  \node[state, accepting, right=of A] (B) {$B$};
+  \node[state, accepting, right=of B] (C) {$C$};
+  \node[state, right=of C] (D) {$D$};
+  \path
+    (A) edge[loop above] node {$0$} (A)
+    (A) edge[above] node {$1$} (B)
+    (B) edge[loop above] node {$1$} (B)
+    (B) edge[above] node {$0$} (C)
+    (C) edge[bend right=30] node[below] {$0$} (A)
+    (C) edge[above] node {$1$} (D)
+    (D) edge[loop above] node {$0,1$} (D);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 9: AFD des chaînes ne contenant pas $101$.\end{center}
+
+\section*{Exercice 4}
+
+\paragraph{Facteur $aba$.}
+Même AFN que la feuille 2, exercice 1.3 : $0$ boucle sur $a,b$ ; chemin $0\xrightarrow{a}1\xrightarrow{b}2\xrightarrow{a}3$ ; $3$ boucle sur $a,b$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.0cm, on grid]
+  \node[state, initial] (0) {$0$};
+  \node[state, right=of 0] (1) {$1$};
+  \node[state, right=of 1] (2) {$2$};
+  \node[state, accepting, right=of 2] (3) {$3$};
+  \path
+    (0) edge[loop above] node {$a,b$} (0)
+    (0) edge[above] node {$a$} (1)
+    (1) edge[above] node {$b$} (2)
+    (2) edge[above] node {$a$} (3)
+    (3) edge[loop above] node {$a,b$} (3);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 10: AFN de $\Sigma^*aba\Sigma^*$.\end{center}
+
+\paragraph{Langage miroir.}
+On inverse toutes les flèches et on échange initial et final. $3$ devient initial, $0$ devient final. Comme $aba$ est un palindrome, le langage est égal à son miroir.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.0cm, on grid]
+  \node[state, accepting] (0) {$0$};
+  \node[state, right=of 0] (1) {$1$};
+  \node[state, right=of 1] (2) {$2$};
+  \node[state, initial, right=of 2] (3) {$3$};
+  \path
+    (0) edge[loop above] node {$a,b$} (0)
+    (1) edge[above] node {$a$} (0)
+    (2) edge[above] node {$b$} (1)
+    (3) edge[above] node {$a$} (2)
+    (3) edge[loop above] node {$a,b$} (3);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 11: Automate du langage miroir.\end{center}
+
+\paragraph{Expression rationnelle.}
+\[(a+b)^*aba(a+b)^*.\]
+
+\section*{Exercice 5}
+
+\paragraph{Automate 1} (alphabet $\{0,1\}$, $p$ initial, $s$ et $t$ finaux).
+$p$ boucle sur $0,1$ ; $p\xrightarrow{0}q$ ; $q\xrightarrow{0}s$, $q\xrightarrow{1}t$, $q\xrightarrow{0}r$ ; $t\xrightarrow{1}s$ ; $r$ boucle sur $0$ ; $r\xrightarrow{0}p$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.0cm]
+  \node[state, initial] (p) {$p$};
+  \node[state, right=2.4cm of p] (q) {$q$};
+  \node[state, above right=1.4cm and 2.0cm of q] (s) {$s$};
+  \node[state, below right=1.4cm and 2.0cm of q] (t) {$t$};
+  \node[state, below=1.8cm of q] (r) {$r$};
+  \path
+    (p) edge[loop above] node {$0,1$} (p)
+    (p) edge[above] node {$0$} (q)
+    (q) edge[above] node {$0$} (s)
+    (q) edge[below] node {$1$} (t)
+    (q) edge[left] node {$0$} (r)
+    (t) edge[right] node {$1$} (s)
+    (r) edge[loop below] node {$0$} (r)
+    (r) edge[bend right=35] node[below] {$0$} (p);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 12: Automate 1 (AFN).\end{center}
+
+Cinq parties accessibles, pas de $\emptyset$ : AFD déjà complet. Finales : $\{p,q,r,s\}$, $\{p,t\}$, $\{p,s\}$.
+Langage : $\Sigma^*0(0+1+11)$ (mots finissant par $00$, $01$ ou $011$).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{c|cc}
+\toprule
+État & $0$ & $1$ \\
+\midrule
+$\to\{p\}$ & $\{p,q\}$ & $\{p\}$ \\
+$\{p,q\}$ & $\{p,q,r,s\}$ & $\{p,t\}$ \\
+$\{p,q,r,s\}^*$ & $\{p,q,r,s\}$ & $\{p,t\}$ \\
+$\{p,t\}^*$ & $\{p,q\}$ & $\{p,s\}$ \\
+$\{p,s\}^*$ & $\{p,q\}$ & $\{p\}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small Figure 13: AFD de l'automate 1.\end{center}
+
+\paragraph{Automate 2} (alphabet $\{0,1\}$, $p$ initial, $q$ et $s$ finaux).
+$p\xrightarrow{0}s$, $p\xrightarrow{0,1}q$ ; $q$ boucle sur $1$ ; $q\xrightarrow{0,1}r$ ; $r\xrightarrow{1}p$, $r\xrightarrow{0}s$ ; $s\xrightarrow{1}p$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.2cm]
+  \node[state, initial] (p) {$p$};
+  \node[state, accepting, right=2.6cm of p] (q) {$q$};
+  \node[state, below right=1.6cm and 1.3cm of q] (r) {$r$};
+  \node[state, accepting, above right=1.6cm and 1.3cm of q] (s) {$s$};
+  \path
+    (p) edge[above] node {$0,1$} (q)
+    (p) edge[bend left=40] node[above] {$0$} (s)
+    (q) edge[loop above] node {$1$} (q)
+    (q) edge[below left] node {$0,1$} (r)
+    (r) edge[bend right=25] node[below] {$1$} (p)
+    (r) edge[right] node {$0$} (s)
+    (s) edge[bend left=25] node[above] {$1$} (p);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 14: Automate 2 (AFN).\end{center}
+
+Dix parties accessibles (sur $2^4=16$), dont $\emptyset$ (puits : depuis $\{s\}$, lire $0$ ne mène nulle part). Finales : toutes les parties contenant $q$ ou $s$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+{\small
+\begin{tabular}{c|cc}
+\toprule
+État & $0$ & $1$ \\
+\midrule
+$\to\{p\}$ & $\{q,s\}$ & $\{q\}$ \\
+$\{q,s\}^*$ & $\{r\}$ & $\{p,q,r\}$ \\
+$\{q\}^*$ & $\{r\}$ & $\{q,r\}$ \\
+$\{r\}$ & $\{s\}$ & $\{p\}$ \\
+$\{p,q,r\}^*$ & $\{q,r,s\}$ & $\{p,q,r\}$ \\
+$\{q,r\}^*$ & $\{r,s\}$ & $\{p,q,r\}$ \\
+$\{s\}^*$ & $\emptyset$ & $\{p\}$ \\
+$\{q,r,s\}^*$ & $\{r,s\}$ & $\{p,q,r\}$ \\
+$\{r,s\}^*$ & $\{s\}$ & $\{p\}$ \\
+$\emptyset$ & $\emptyset$ & $\emptyset$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\begin{center}\small Figure 15: AFD de l'automate 2.\end{center}
+
+\paragraph{Automate 3} (alphabet $\{a,b,c\}$, avec $\varepsilon$, $p$ initial, $r$ final).
+$p$ boucle sur $a$, $p\xrightarrow{b}q$, $p\xrightarrow{c}r$ ; $q$ boucle sur $a$, $q\xrightarrow{b}r$, $q\xrightarrow{\varepsilon}p$ ; $r$ boucle sur $a$, $r\xrightarrow{\varepsilon}q$, $r\xrightarrow{c}p$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.6cm, on grid]
+  \node[state, initial] (p) {$p$};
+  \node[state, right=of p] (q) {$q$};
+  \node[state, accepting, right=of q] (r) {$r$};
+  \path
+    (p) edge[loop above] node {$a$} (p)
+    (p) edge[above] node {$b$} (q)
+    (p) edge[bend left=40] node[above] {$c$} (r)
+    (q) edge[loop above] node {$a$} (q)
+    (q) edge[above] node {$b$} (r)
+    (q) edge[bend left=25] node[below] {$\varepsilon$} (p)
+    (r) edge[loop above] node {$a$} (r)
+    (r) edge[bend left=25] node[below] {$\varepsilon$} (q)
+    (r) edge[bend right=45] node[below] {$c$} (p);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 16: Automate 3 ($\varepsilon$-AFN).\end{center}
+
+$\varepsilon$-clôtures : $\mathrm{cl}(p)=\{p\}$, $\mathrm{cl}(q)=\{p,q\}$, $\mathrm{cl}(r)=\{p,q,r\}$.
+Déterminisation directe (on part de $\mathrm{cl}(p)=\{p\}$ et on clôt après chaque lettre) : trois états seulement.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.6cm, on grid]
+  \node[state, initial] (p) {$\{p\}$};
+  \node[state, right=of p] (pq) {$\{p,q\}$};
+  \node[state, accepting, right=of pq] (pqr) {$\{p,q,r\}$};
+  \path
+    (p) edge[loop above] node {$a$} (p)
+    (p) edge[above] node {$b$} (pq)
+    (p) edge[bend left=35] node[above] {$c$} (pqr)
+    (pq) edge[loop above] node {$a$} (pq)
+    (pq) edge[above] node {$b,c$} (pqr)
+    (pqr) edge[loop above] node {$a,b,c$} (pqr);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 17: AFD de l'automate 3.\end{center}
+
+Langage reconnu : les mots qui contiennent au moins un $c$, ou au moins deux $b$ (avec des $a$ n'importe où).
+
+\end{document}
