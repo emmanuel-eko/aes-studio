@@ -1,0 +1,385 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage{lmodern}
+\usepackage{enumitem}
+
+\geometry{margin=2.2cm}
+\tikzset{
+  automaton/.style={
+    ->,
+    >=Stealth,
+    auto,
+    node distance=2.2cm,
+    every state/.style={
+      draw,
+      thick,
+      minimum size=7mm,
+      inner sep=1pt,
+      font=\small
+    },
+    initial text=,
+    every edge/.style={draw, ->, font=\scriptsize},
+    every loop/.style={min distance=6mm, looseness=7}
+  }
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+{\large Université de Yaoundé I --- ENSP Yaoundé}\\[2pt]
+{\normalsize Département de Génie Informatique --- Niveau 3}\\[6pt]
+{\large\bfseries CHOUMI NAMI ISMAËL PATRICK}\\[2pt]
+{\normalsize 24P065}\\[8pt]
+{\large Théorie des langages}\\[2pt]
+{\Large\bfseries TD 2 : Automates finis et modélisation}
+\end{center}
+
+\vspace{0.6em}
+
+\section*{Exercice 1}
+
+\paragraph{1. Mots finissant par $aa$.}
+On regarde seulement la fin du mot. $q_0$ : le mot ne finit pas par $a$. $q_1$ : il finit par $a$ mais pas par $aa$. $q_2$ : il finit par $aa$, donc $q_2$ est final.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.2cm, on grid]
+  \node[state, initial] (q0) {$q_0$};
+  \node[state, right=of q0] (q1) {$q_1$};
+  \node[state, accepting, right=of q1] (q2) {$q_2$};
+  \path
+    (q0) edge[above] node {$a$} (q1)
+    (q1) edge[above] node {$a$} (q2)
+    (q0) edge[loop above] node {$b$} (q0)
+    (q1) edge[bend left=30] node[above] {$b$} (q0)
+    (q2) edge[bend left=40] node[below] {$b$} (q0)
+    (q2) edge[loop above] node {$a$} (q2);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 1: Mots finissant par $aa$.\end{center}
+
+\paragraph{2. Nombre pair de $a$.}
+On ne retient que la parité des $a$. $p$ : nombre pair de $a$. $i$ : nombre impair. Le mot vide contient zéro $a$, donc $p$ est initial et final. Un $b$ ne change rien.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.6cm, on grid]
+  \node[state, initial, accepting] (p) {$p$};
+  \node[state, right=of p] (i) {$i$};
+  \path
+    (p) edge[bend left=20] node[above] {$a$} (i)
+    (i) edge[bend left=20] node[below] {$a$} (p)
+    (p) edge[loop above] node {$b$} (p)
+    (i) edge[loop above] node {$b$} (i);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 2: Nombre pair de $a$.\end{center}
+
+\paragraph{3. Mots contenant $aba$.}
+On garde le plus long début de $aba$ qui termine le mot lu : $q_0$ (rien), $q_1$ ($a$), $q_2$ ($ab$). Une fois $aba$ lu, on arrive en $q_3$ et on y reste.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.0cm, on grid]
+  \node[state, initial] (q0) {$q_0$};
+  \node[state, right=of q0] (q1) {$q_1$};
+  \node[state, right=of q1] (q2) {$q_2$};
+  \node[state, accepting, right=of q2] (q3) {$q_3$};
+  \path
+    (q0) edge[above] node {$a$} (q1)
+    (q1) edge[above] node {$b$} (q2)
+    (q2) edge[above] node {$a$} (q3)
+    (q0) edge[loop above] node {$b$} (q0)
+    (q1) edge[loop above] node {$a$} (q1)
+    (q2) edge[bend left=35] node[below] {$b$} (q0)
+    (q3) edge[loop above] node {$a,b$} (q3);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 3: Mots contenant $aba$.\end{center}
+
+\section*{Exercice 2}
+
+\paragraph{Automate non déterministe.}
+On devine où commence le suffixe $aab$. L'état $0$ lit toutes les lettres, puis on passe en $1$, $2$, $3$ au bon moment. Il n'est pas déterministe : sur $a$, depuis $0$, on peut aller en $0$ ou en $1$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.0cm, on grid]
+  \node[state, initial] (0) {$0$};
+  \node[state, right=of 0] (1) {$1$};
+  \node[state, right=of 1] (2) {$2$};
+  \node[state, accepting, right=of 2] (3) {$3$};
+  \path
+    (0) edge[loop above] node {$a,b$} (0)
+    (0) edge[above] node {$a$} (1)
+    (1) edge[above] node {$a$} (2)
+    (2) edge[above] node {$b$} (3);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 4: Automate non déterministe.\end{center}
+
+\paragraph{Déterminisation.}
+On part de $\{0\}$ et on regarde à chaque lettre quels états on peut atteindre. On obtient $A=\{0\}$, $B=\{0,1\}$, $C=\{0,1,2\}$ et $D=\{0,3\}$. Seul $D$ contient $3$, donc $D$ est le seul état final.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.1cm, on grid]
+  \node[state, initial] (A) {$A$};
+  \node[state, right=of A] (B) {$B$};
+  \node[state, right=of B] (C) {$C$};
+  \node[state, accepting, right=of C] (D) {$D$};
+  \path
+    (A) edge[above] node {$a$} (B)
+    (B) edge[above] node {$a$} (C)
+    (C) edge[above] node {$b$} (D)
+    (A) edge[loop above] node {$b$} (A)
+    (B) edge[bend left=30] node[above] {$b$} (A)
+    (C) edge[loop above] node {$a$} (C)
+    (D) edge[bend left=35] node[below] {$a$} (B)
+    (D) edge[bend right=40] node[below] {$b$} (A);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 5: Automate déterministe.\end{center}
+
+\section*{Exercice 3}
+
+Le langage est $\{ba^nb : n\geq 0\}$ : le mot $b$ seul n'est pas accepté. L'automate est déjà déterministe. J'ajoute un puits $\bot$ pour qu'il soit complet.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.2cm]
+  \node[state, initial] (q0) {$q_0$};
+  \node[state, right=of q0] (q1) {$q_1$};
+  \node[state, accepting, right=of q1] (q2) {$q_2$};
+  \node[state, below=1.8cm of q1] (bot) {$\bot$};
+  \path
+    (q0) edge[above] node {$b$} (q1)
+    (q1) edge[loop above] node {$a$} (q1)
+    (q1) edge[above] node {$b$} (q2)
+    (q0) edge[below left] node {$a$} (bot)
+    (q2) edge[below right] node {$a,b$} (bot)
+    (bot) edge[loop below] node {$a,b$} (bot);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 6: Mots de la forme $ba^*b$.\end{center}
+
+\section*{Exercice 4}
+
+Ici $q_k$ désigne le plus long suffixe lu qui est un début de $011$ : $q_0$ (rien), $q_1$ ($0$), $q_2$ ($01$). Quand $011$ apparaît, on passe en $q_3$, qui est un état final où l'on reste.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.1cm, on grid]
+  \node[state, initial] (q0) {$q_0$};
+  \node[state, right=of q0] (q1) {$q_1$};
+  \node[state, right=of q1] (q2) {$q_2$};
+  \node[state, accepting, right=of q2] (q3) {$q_3$};
+  \path
+    (q0) edge[above] node {$0$} (q1)
+    (q1) edge[above] node {$1$} (q2)
+    (q2) edge[above] node {$1$} (q3)
+    (q0) edge[loop above] node {$1$} (q0)
+    (q1) edge[loop above] node {$0$} (q1)
+    (q2) edge[bend left=30] node[below] {$0$} (q1)
+    (q3) edge[loop above] node {$0,1$} (q3);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 7: Nombres binaires contenant $011$.\end{center}
+
+Pour les nombres qui ne contiennent pas $011$, l'automate est complet et déterministe : il suffit d'inverser finaux et non finaux. Donc $q_0$, $q_1$, $q_2$ deviennent finaux, et $q_3$ ne l'est plus.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.1cm, on grid]
+  \node[state, initial, accepting] (q0) {$q_0$};
+  \node[state, accepting, right=of q0] (q1) {$q_1$};
+  \node[state, accepting, right=of q1] (q2) {$q_2$};
+  \node[state, right=of q2] (q3) {$q_3$};
+  \path
+    (q0) edge[above] node {$0$} (q1)
+    (q1) edge[above] node {$1$} (q2)
+    (q2) edge[above] node {$1$} (q3)
+    (q0) edge[loop above] node {$1$} (q0)
+    (q1) edge[loop above] node {$0$} (q1)
+    (q2) edge[bend left=30] node[below] {$0$} (q1)
+    (q3) edge[loop above] node {$0,1$} (q3);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 8: Nombres binaires ne contenant pas $011$.\end{center}
+
+\section*{Exercice 5}
+
+Un mot est accepté s'il finit par $aaa$ ou par $bb$. On reste en $q_0$ en lisant $a$ et $b$, puis on choisit : la branche du haut pour $aaa$, celle du bas pour $bb$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=1.9cm]
+  \node[state, initial] (q0) {$q_0$};
+  \node[state, above right=1.2cm and 1.8cm of q0] (q1) {$q_1$};
+  \node[state, right=of q1] (q2) {$q_2$};
+  \node[state, accepting, right=of q2] (q3) {$q_3$};
+  \node[state, below right=1.2cm and 1.8cm of q0] (q4) {$q_4$};
+  \node[state, accepting, right=of q4] (q5) {$q_5$};
+  \path
+    (q0) edge[loop above] node {$a,b$} (q0)
+    (q0) edge[above] node {$a$} (q1)
+    (q1) edge[above] node {$a$} (q2)
+    (q2) edge[above] node {$a$} (q3)
+    (q0) edge[below] node {$b$} (q4)
+    (q4) edge[below] node {$b$} (q5);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 9: Automate non déterministe.\end{center}
+
+C'est un automate non déterministe, car $q_0$ a deux transitions sur $a$. Un AFD équivalent a six états : $\varepsilon$, $a$, $aa$, $aaa$, $b$, $bb$.
+
+\section*{Exercice 6}
+
+On note $q_{xy}$ où $x$ est la parité de $|u|_a$ et $y$ celle de $|u|_b$. Une lettre $a$ change $x$, une lettre $b$ change $y$. L'état final est $q_{01}$ ($|u|_a$ pair, $|u|_b$ impair). Lire deux fois la même lettre revient à l'état de départ, donc les flèches sont doubles.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.8cm, on grid]
+  \node[state, initial] (q00) {$q_{00}$};
+  \node[state, right=of q00] (q10) {$q_{10}$};
+  \node[state, accepting, below=of q00] (q01) {$q_{01}$};
+  \node[state, below=of q10] (q11) {$q_{11}$};
+  \path
+    (q00) edge[bend left=15] node[above] {$a$} (q10)
+    (q10) edge[bend left=15] node[below] {$a$} (q00)
+    (q00) edge[bend left=15] node[left] {$b$} (q01)
+    (q01) edge[bend left=15] node[right] {$b$} (q00)
+    (q10) edge[bend left=15] node[right] {$b$} (q11)
+    (q11) edge[bend left=15] node[left] {$b$} (q10)
+    (q01) edge[bend left=15] node[above] {$a$} (q11)
+    (q11) edge[bend left=15] node[below] {$a$} (q01);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 10: Parités croisées.\end{center}
+
+\section*{Exercice 7}
+
+Si un mot représente $v$ et qu'on lit le bit $d$, on obtient $2v+d$. On garde donc seulement le reste modulo $3$ : $r\mapsto (2r+d)\bmod 3$. L'état $r_0$ est initial et final, car $0$ est divisible par $3$. Par exemple $100$ représente $4$, de reste $1$ : le mot est refusé.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.6cm, on grid]
+  \node[state, initial, accepting] (r0) {$r_0$};
+  \node[state, right=of r0] (r1) {$r_1$};
+  \node[state, below right=1.8cm and 1.3cm of r0] (r2) {$r_2$};
+  \path
+    (r0) edge[loop above] node {$0$} (r0)
+    (r0) edge[above] node {$1$} (r1)
+    (r1) edge[bend left=15] node[above] {$1$} (r0)
+    (r1) edge[right] node {$0$} (r2)
+    (r2) edge[left] node {$0$} (r1)
+    (r2) edge[loop below] node {$1$} (r2);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 11: Multiples de $3$ en binaire.\end{center}
+
+\section*{Exercice 8}
+
+\paragraph{(1) Nombres pairs.}
+Un nombre est pair si son dernier bit est $0$. On retient donc le dernier bit lu. L'état initial $i$ n'est pas final, car le mot vide n'est pas un nombre.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.6cm, on grid]
+  \node[state, initial] (i) {$i$};
+  \node[state, accepting, right=of i] (p) {$p$};
+  \path
+    (i) edge[above] node {$0$} (p)
+    (i) edge[loop above] node {$1$} (i)
+    (p) edge[loop above] node {$0$} (p)
+    (p) edge[bend left=20] node[above] {$1$} (i)
+    (i) edge[bend left=20] node[below] {$0$} (p);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 12: Nombres pairs.\end{center}
+
+\paragraph{(2) Multiples de $4$.}
+Un nombre est multiple de $4$ si ses deux derniers bits sont $00$. On garde le reste modulo $4$ : $r\mapsto (2r+d)\bmod 4$.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.6cm, on grid]
+  \node[state, initial, accepting] (r0) {$r_0$};
+  \node[state, right=of r0] (r1) {$r_1$};
+  \node[state, below=of r1] (r3) {$r_3$};
+  \node[state, below=of r0] (r2) {$r_2$};
+  \path
+    (r0) edge[loop above] node {$0$} (r0)
+    (r0) edge[above] node {$1$} (r1)
+    (r1) edge[right] node {$1$} (r3)
+    (r1) edge[left] node {$0$} (r2)
+    (r2) edge[above] node {$0$} (r0)
+    (r2) edge[below] node {$1$} (r3)
+    (r3) edge[loop below] node {$1$} (r3)
+    (r3) edge[bend right=20] node[below] {$0$} (r2);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 13: Multiples de $4$ en binaire ($r_0$ final).\end{center}
+
+\section*{Exercice 9}
+
+Un état donne la rive (G : gauche, D : droite) de B (berger), L (loup), C (chèvre) et X (chou), dans cet ordre. L'état initial est GGGG, l'état final DDDD. Une situation est interdite si le loup et la chèvre sont seuls sans le berger, ou si la chèvre et le chou le sont. Il reste $10$ états.
+
+Les lettres sont : $s$ (le berger traverse seul), $\ell$, $c$, $x$ (il emmène le loup, la chèvre, le chou). Comme on peut revenir avec la même lettre, les flèches sont doubles.
+
+Une solution : $c\, s\, \ell\, c\, x\, s\, c$ ($7$ traversées).
+\begin{enumerate}[leftmargin=1.5em]
+  \item le berger prend la chèvre, DGDG ;
+  \item il revient seul, GGDG ;
+  \item il prend le loup, DDDG ;
+  \item il ramène la chèvre, GDGG ;
+  \item il prend le chou, DDGD ;
+  \item il revient seul, GDGD ;
+  \item il prend la chèvre, DDDD.
+\end{enumerate}
+La chèvre n'est jamais seule avec le loup ou le chou.
+
+\section*{Exercice 10}
+
+Oui, ce langage est reconnaissable. Une liste a la forme $(\textit{élément}\,(:\,\textit{élément})^*)$ avec élément $\in\{1,2,3\}$, donc l'expression $( (1+2+3)(: (1+2+3))^* )$. Les transitions absentes vont vers un puits, non dessiné.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=2.2cm, on grid]
+  \node[state, initial] (q0) {$q_0$};
+  \node[state, right=of q0] (q1) {$q_1$};
+  \node[state, right=of q1] (q2) {$q_2$};
+  \node[state, accepting, right=of q2] (q3) {$q_3$};
+  \path
+    (q0) edge[above] node {$($} (q1)
+    (q1) edge[above] node {$1,2,3$} (q2)
+    (q2) edge[above] node {$)$} (q3)
+    (q2) edge[bend left=40] node[above] {$:$} (q1);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 14: Listes non vides.\end{center}
+
+$q_1$ : après la parenthèse ouvrante. $q_2$ : après un élément. Ainsi $(1:2:3:2:1)$ est acceptée, alors que $()$ et $(1::2)$ sont refusées.
+
+\section*{Exercice 11}
+
+On note $d$ ($25$ F), $v$ ($50$ F) et $c$ ($100$ F). Les états sont les sommes atteintes. Si la somme dépasse $100$ F, la séquence est refusée (puits non dessiné). L'automate est déjà déterministe, pas besoin de passer par un AFN.
+
+\begin{center}
+\begin{tikzpicture}[automaton, node distance=1.9cm, on grid]
+  \node[state, initial] (0) {$0$};
+  \node[state, right=of 0] (25) {$25$};
+  \node[state, right=of 25] (50) {$50$};
+  \node[state, right=of 50] (75) {$75$};
+  \node[state, accepting, right=of 75] (100) {$100$};
+  \path
+    (0) edge[above] node {$d$} (25)
+    (25) edge[above] node {$d$} (50)
+    (50) edge[above] node {$d$} (75)
+    (75) edge[above] node {$d$} (100)
+    (0) edge[bend left=25] node[above] {$v$} (50)
+    (25) edge[bend left=25] node[above] {$v$} (75)
+    (50) edge[bend left=25] node[above] {$v$} (100)
+    (0) edge[bend left=45] node[above] {$c$} (100);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small Figure 15: Séquences de pièces totalisant $100$ F.\end{center}
+
+Par exemple $dvd$ ($25+50+25$) est acceptée, alors que $vvd$ ($125$ F) est refusée.
+
+\end{document}
